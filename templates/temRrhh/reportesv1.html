@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>Vacaciones</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        {% if user.departamento|lower == 'rrhh' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item ">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+            <a href="{% url 'reportesRrhh' %}" class="menu-item active">
+                <i class="fas fa-chart-line"></i>
+                <span class="menu-text">Reportes</span>
+            </a>
+            <a href="{% url 'administracionRrhh' %}" class="menu-item">
+                <i class="fas fa-tools"></i>
+                <span class="menu-text">Administracion</span>
+            </a>
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% elif user.departamento|lower == 'ventas' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-briefcase"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>s
+        {% else %}
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fas fa-sign-in-alt"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+            
+        </nav>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        <!-- Dentro de div.main-content -->
+<h1 class="dashboard-title">Módulo de Generación de Reportes</h1>
+
+<section class="reports-module">
+
+  <!-- Barra de controles/filtros -->
+  <div class="panel controls-panel">
+    <div class="controls-grid">
+      <!-- Tipo -->
+      <div class="control-group">
+        <label>Tipo:</label>
+        <select class="select-input">
+          <option>Asistencia</option>
+          <option>Liquidaciones</option>
+          <option>Vacaciones</option>
+        </select>
+      </div>
+
+      <!-- Periodo -->
+      <div class="control-group">
+        <label>Periodo:</label>
+        <input type="date" class="text-input" value="2024-04-01">
+      </div>
+
+      <!-- Centro -->
+      <div class="control-group">
+        <label>Centro:</label>
+        <select class="select-input">
+          <option>STGO</option>
+          <option>VALP</option>
+          <option>CONC</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Radio buttons para formato -->
+    <div class="format-group">
+      <label>Formato:</label>
+      <div class="radio-options">
+        <label class="radio-option">
+          <input type="radio" name="formato" value="pdf" checked>
+          <span>PD</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="formato" value="excel">
+          <span>Excel</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid principal: izq (gráfico) | centro (botones) | derecha (historial) -->
+  <div class="reports-grid">
+
+    <!-- Columna izquierda: Gráficos y tabla -->
+    <div class="col-left">
+      <!-- Tarjeta: Tasa ausentismo con gráfico -->
+      <div class="panel chart-panel">
+        <h3>Tasa de ausentismo</h3>
+        <div class="chart-container">
+          <div class="big-number">2,8%</div>
+          <!-- Aquí va un gráfico (Chart.js, etc.) -->
+          <div class="chart-placeholder">
+            <div style="height: 150px; background: linear-gradient(to top, #f3f4f6, #fff); border-radius: 4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta: Tabla con tasas por centro -->
+      <div class="panel table-panel">
+        <h3>Tasa de ausentismo</h3>
+        <table class="compact-table">
+          <tr>
+            <td>HHEE</td>
+            <td class="value">2,8%</td>
+          </tr>
+          <tr>
+            <td>HHEE</td>
+            <td class="value">2,%</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Columna centro: Botones grandes -->
+    <div class="col-center">
+      <button class="btn btn-primary btn-large">Generar</button>
+      <button class="btn btn-outline btn-large">Exportar</button>
+    </div>
+
+    <!-- Columna derecha: Historial -->
+    <div class="col-right">
+      <div class="panel history-panel">
+        <h3>Historial de reportes</h3>
+        <div class="history-list">
+          <div class="history-item">
+            <div class="item-name">reporte_asistencia_stgo</div>
+            <div class="item-date">30/04/2024</div>
+            <div class="item-format">PDF</div>
+          </div>
+
+          <div class="history-item">
+            <div class="item-name">reporte_ausentismo_03024</div>
+            <div class="item-date">31/03/2024</div>
+            <div class="item-format">EXCL</div>
+          </div>
+          
+
+          <div class="history-item" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+              <div class="item-info" style="flex: 1;">
+                  <div class="item-name" style="font-weight: bold; color: #333;">reporte_vacaciones</div>
+                  <div class="item-date" style="font-size: 0.85em; color: #666;">01/03/2024</div>
+              </div>
+              
+              <div class="item-actions">
+                  <a href="{% url 'descargar_reporte_vacaciones_pdf' %}" class="btn-download-small">
+                      <i class="fas fa-file-pdf"></i> PDF
+                  </a>
+              </div>
+          </div>
+
+
+      <!-- Tabla de descargas -->
+      <div class="panel downloads-panel">
+        <h3>Historial de reportes</h3>
+        <table class="downloads-table">
+          <tr>
+            <td>30/04/2024</td>
+            <td><button class="btn btn-primary">Descargar</button></td>
+          </tr>
+          <tr>
+            <td>01/03/2024</td>
+            <td><button class="btn btn-primary">Descargar</button></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+    </main>
+</body>
+</html>

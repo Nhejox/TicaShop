@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>Vacaciones</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        {% if user.departamento|lower == 'rrhh' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item ">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+            <a href="{% url 'reportesRrhh' %}" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span class="menu-text">Reportes</span>
+            </a>
+            <a href="{% url 'administracionRrhh' %}" class="menu-item active">
+                <i class="fas fa-tools"></i>
+                <span class="menu-text">Administracion</span>
+            </a>
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% elif user.departamento|lower == 'ventas' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-briefcase"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% else %}
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fas fa-sign-in-alt"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+            
+        </nav>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        <!-- Header -->
+        <div class="header-row">
+        <h1 class="dashboard-title">Dashboard de Administración</h1>
+        <div class="colaborador">Colaborador</div>
+        </div>
+
+        <!-- Contenedor principal -->
+        <section class="admin-dashboard">
+
+        <!-- Grid de indicadores (2 columnas, 3 filas en la imagen) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+            <div class="stat-number"> {{ vac_pendientes }} </div>
+            <div class="stat-text">Solicitudes de vacaciones pendientes</div>
+            </div>
+            <div class="stat-card">
+            <div class="stat-number">{{ liqu_firmar }}</div>
+            <div class="stat-text">Liquidaciones por firmar</div>
+            </div>
+
+            <div class="stat-card">
+            <div class="stat-number">{{ sug_realizadas }}</div>
+            <div class="stat-text">Sugerencias realizadas </div>
+            </div>
+            <div class="stat-card">
+            <div class="stat-number"> {{ ventas_realizadas }} </div>
+            <div class="stat-text">Ventas realizadas</div>
+            </div>
+
+            <div class="stat-card">
+            <div class="stat-number"> {{ total_usuarios }} </div>
+            <div class="stat-text">Colaboradores activos</div>
+            </div>
+            
+            
+        </div>
+
+        <!-- Sección Tareas pendientes -->
+        <div class="panel tasks-panel">
+            <h3 class="section-title">Tareas pendientes</h3>
+            <div class="tasks-list">
+            
+            <div class="task-row">
+                <div class="task-desc">Revisar informe de asistencia</div>
+                <form action="{% url 'descargar_reporte_asistencia_pdf2' %}" method="post" class="task-action">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Aprobar</button>
+                </form>
+            </div>
+            
+            <div class="task-row">
+                <div class="task-desc">{{ vac_pendientes }} solicitudes de vacaciones por aprobar</div>
+                <form action="{% url 'administracion_vacaciones' %}" method="post" class="task-action">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Aprobar</button>
+                </form>
+            </div>
+
+            
+            
+        </div>
+
+        </section>
+    </main>
+</body>
+</html>

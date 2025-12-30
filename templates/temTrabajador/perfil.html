@@ -1,0 +1,49 @@
+{% extends "base.html" %} 
+{% load static %}
+
+{% block title %}Actualizar Firma Digital - Perfil{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card p-4 border rounded shadow-sm"> 
+                
+                <form method="POST" enctype="multipart/form-data"> 
+                    {% csrf_token %}
+
+                    <h2 class="mb-4">Actualizar Firma Digital</h2>
+                    
+                    {# Muestra la firma actual #}
+                    {% if request.user.firma_digital %}
+                        <div class="mb-3">
+                            <p>Firma Actual:</p>
+                            <img src="{{ request.user.firma_digital.url }}" alt="Firma guardada" style="max-width: 150px; height: auto; border: 1px solid #ccc; padding: 5px;">
+                        </div>
+                    {% endif %}
+
+                    {# Campo del Formulario de Firma #}
+                    <div class="mb-3"> 
+                        <label for="{{ form.firma_digital.id_for_label }}" class="form-label">Firma Digital del Empleado:</label>
+                        {{ form.firma_digital }} 
+                        
+                        {% for error in form.firma_digital.errors %}
+                            <div class="alert alert-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {# Opción para limpiar la firma #}
+                    {% if form.firma_digital.value %}
+                        <div class="form-check mb-3">
+                            {{ form.firma_digital_clear }}
+                            <label class="form-check-label" for="{{ form.firma_digital_clear.id_for_label }}">Limpiar firma</label>
+                        </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary mt-3">Guardar Firma</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>LOGIN</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+        </nav>
+        
+        
+    </aside>
+
+    <div class="main-content">
+        <h1 class="dashboard-title">TicaShop</h1>
+        <div class="cards-container">
+            <div class="card-login">
+                <h2>Porfavor autentificate {{ user.username }}</h2>
+                
+                    <h3>{{ request.user.email }}</h3>
+                    <p>Member since: {{ request.user.date_joined }}</p>
+                    {% if not request.user.mfa_enable %}
+                    <h4>
+                        enable 2fa con autentificador App
+                    </h4>
+                    <div>
+                        <img src="{{ qrcode }}" alt="QR Code for 2FA Setup">
+
+                        <form method="post" action="{% url 'verify_mfa' %}" >
+                            {% csrf_token %}
+                            <div>
+                                <input type="text" id="otp_code" name="otp_code" maxlength="6" required
+                                placeholder="Ingresa OTP">
+                            </div>
+
+                            <input type="hidden" name="user_id" value="{{ request.user.id }}">
+                            <button class="btn btn-primary" type="submit">Enable 2FA</button>
+                        </form>
+                    </div>
+                <div class="info-block">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                </div>
+
+                {% else %}
+                <a href="{% url 'disable_2fa' %}" class="btn btm-success" disabled >
+                    disable 2fa
+                </a>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+</body>
+</html>

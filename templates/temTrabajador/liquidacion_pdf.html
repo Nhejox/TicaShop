@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+{% load humanize %}
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Liquidación {{ liquidacion.periodo_mes }}/{{ liquidacion.periodo_ano }}</title>
+    <style>
+        /* Estilos CSS específicos para el PDF. */
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            font-size: 10pt;
+            color: #333;
+        }
+        /* Estilos de encabezado y datos */
+        .header, .footer { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .header td, .header th { padding: 5px; text-align: left; }
+        .titulo { font-size: 18pt; font-weight: bold; color: #143446; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #143446; padding-bottom: 10px;}
+        .seccion-titulo { background-color: #e0e0e0; padding: 8px 10px; margin-top: 15px; margin-bottom: 5px; font-weight: bold; font-size: 11pt; border-left: 5px solid #143446; }
+        
+        /* Estilos de tabla de Haberes/Descuentos */
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .data-table th, .data-table td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        .data-table th { background-color: #f5f5f5; font-weight: bold; }
+        .monto { text-align: right; font-weight: bold; }
+
+        /* Estilos del badge de estado */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 10pt;
+            margin-bottom: 20px;
+        }
+        .status-firmada { background-color: green; color: white; }
+        .status-pendiente-firma { background-color: orange; color: white; }
+        .status-aducida { background-color: red; color: white; }
+        
+        /* CORRECCIÓN CRÍTICA: USAR TABLA EN LUGAR DE FLEXBOX PARA LAS FIRMAS */
+        .firma-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 60px; /* Espacio para la firma */
+            page-break-inside: avoid; /* Intenta evitar que se rompa la firma entre páginas */
+        }
+        .firma-table td {
+            width: 50%;
+            text-align: center;
+            border: none; /* Aseguramos que no hay bordes de celda */
+            padding: 5px 0 5px 0; /* Padding arriba/abajo */
+        }
+        .firma-line-top {
+            border-top: 1px solid #000;
+            padding-top: 5px;
+        }
+        /* Fin de corrección */
+
+    </style>
+</head>
+<body>
+
+    <p class="titulo">LIQUIDACIÓN DE REMUNERACIONES</p>
+
+    <table class="header">
+        <tr>
+            <td style="width: 50%;">
+                <strong>Empresa:</strong> {{ datos_empresa.nombre }}<br>
+                <strong>RUT:</strong> {{ datos_empresa.rut }}<br>
+                <strong>Dirección:</strong> {{ datos_empresa.direccion }}
+            </td>
+            <td style="width: 50%;">
+                <strong>Trabajador:</strong> {{ trabajador.username }}<br>
+                <strong>RUT:</strong> {{ trabajador.rut }}<br>
+                <strong>Período:</strong> {{ liquidacion.periodo_mes }}/{{ liquidacion.periodo_ano }}<br>
+                <strong>Emisión:</strong> {{ now|date:"d-m-Y" }}
+            </td>
+        </tr>
+    </table>
+
+    <div class="seccion-titulo">I. HABERES (Ingresos Imponibles y No Imponibles)</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 60%;">Concepto</th>
+                <th style="width: 20%;">Imponible</th>
+                <th style="width: 20%;">Monto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for haber in haberes_detalle %}
+            <tr>
+                <td>{{ haber.descripcion }}</td>
+                <td>{% if haber.imponible %}Sí{% else %}No{% endif %}</td>
+                <td class="monto">${{ haber.monto|intcomma }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="seccion-titulo">II. DESCUENTOS</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 60%;">Concepto</th>
+                <th style="width: 20%;">Legal</th>
+                <th style="width: 20%;">Monto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for descuento in descuentos_detalle %}
+            <tr>
+                <td>{{ descuento.descripcion }}</td>
+                <td>{% if descuento.es_legal %}Sí{% else %}No{% endif %}</td>
+                <td class="monto">${{ descuento.monto|intcomma }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="seccion-titulo">III. RESUMEN DE CÁLCULOS</div>
+    <table class="data-table" style="max-width: 50%; float: right;">
+        <tr>
+            <td>Total Haberes (Bruto)</td>
+            <td class="monto">${{ liquidacion.total_haberes|intcomma }}</td>
+        </tr>
+        <tr>
+            <td>Total Descuentos</td>
+            <td class="monto">${{ liquidacion.total_descuentos|intcomma }}</td>
+        </tr>
+    </table>
+    
+    <div style="clear: both;"></div>
+
+    <div style="
+        text-align: right; 
+        font-size: 12pt; 
+        margin-top: 20px; 
+        padding: 10px; 
+        border: 2px solid #143446; 
+        background-color: #f0f8ff;
+        width: 100%; /* Aseguramos que use todo el espacio */
+        box-sizing: border-box; /* Por si acaso */
+    ">
+        TOTAL LÍQUIDO A PAGAR: 
+        <strong style="color: green; font-size: 14pt;">${{ liquidacion.sueldo_liquido|intcomma }}</strong>
+    </div>
+
+    <div class="firma-container">
+        <p style="margin-top: 40px; margin-bottom: 5px; font-weight: bold;">Estado del Documento:</p>
+        
+        <span class="status-badge status-{{ estado_slug }}">
+            
+            {% if liquidacion.estado == 'FIRMADA' %}
+                {{ estado_display }} ({{ liquidacion.fecha_firma|default:'Sin fecha de registro' }})
+            {% else %}
+                {{ estado_display }}
+            {% endif %}
+        </span>
+        
+        <table class="firma-table">
+            <tr>
+                <td>
+                    <div style="height: 50px;"></div> </td>
+                 <td>
+                     {% if trabajador.firma_digital %}
+                                 <img src="{{ trabajador.firma_digital.url }}" 
+                            alt="Firma Digital" 
+                        style="max-height: 50px; width: auto; max-width: 180px;">
+                         {% else %}
+                     <div style="height: 50px;"></div> 
+                      {% endif %}
+                 </td>
+            </tr>
+                <tr>
+                <td class="firma-line-top">Firma del Empleador / RRHH</td>
+            <td class="firma-line-top">Firma del Trabajador</td>
+         </tr>
+        </table>
+        
+    </div>
+
+    <p style="margin-top: 20px; font-size: 8pt; text-align: justify;">
+        He recibido de conformidad la presente liquidación de remuneraciones, aceptando los montos
+        y conceptos en ella detallados. Declaro que con el pago del monto líquido indicado, la
+        empresa da por cumplidas todas sus obligaciones salariales correspondientes al período
+        mencionado.
+    </p>
+
+</body>
+</html>

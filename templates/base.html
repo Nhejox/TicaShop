@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}?V=1">
+    <title>{% block title %}TiCaShop RRHH{% endblock %}</title> 
+    {# Usamos 'block title' para que otras páginas puedan cambiar el título #}
+</head>
+<body>
+        <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">
+                {# LÓGICA DE MENÚ ADAPTATIVA #}
+                {% if user.departamento|lower == 'rrhh' %}RRHH{% else %}Ventas{% endif %}<br>TiCaShop
+            </span>
+        </div>
+
+        {% if user.departamento|lower == 'rrhh' %}
+        <nav class="nav">
+            {# 1. Módulos Comunes #}
+            <a href="{% url 'home' %}" 
+            class="menu-item {% if request.path == '/' or request.path == '/home/' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" 
+            class="menu-item {% if 'asistencia' in request.path %}active{% endif %}">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" 
+            class="menu-item {% if 'vacaciones' in request.path %}active{% endif %}">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            
+            {# 2. Módulos de Liquidación (RRHH) #}
+            <a href="{% url 'liquidacion' %}" 
+            class="menu-item {% if 'liquidacion' in request.path and not 'generacion_liquidacion_rrhh' in request.path %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidaciones (Ver)</span>
+            </a>
+            <a href="{% url 'generacion_liquidacion_rrhh' %}" 
+            class="menu-item {% if 'generacion_liquidacion_rrhh' in request.path %}active{% endif %}">
+                <i class="fas fa-calculator"></i>
+                <span class="menu-text">Generar Liquidación</span>
+            </a>
+            
+            {# 3. Módulos Exclusivos de RRHH (Basados en index.html) #}
+            <a href="{% url 'reportesRrhh' %}" 
+            class="menu-item {% if 'reportesRrhh' in request.path %}active{% endif %}">
+                <i class="fas fa-chart-line"></i>
+                <span class="menu-text">Reportes</span>
+            </a>
+            <a href="{% url 'administracionRrhh' %}" 
+            class="menu-item {% if 'administracionRrhh' in request.path %}active{% endif %}">
+                <i class="fas fa-tools"></i>
+                <span class="menu-text">Administración</span>
+            </a>
+            
+            
+            <a href="{% url 'logout' %}" class="menu-item logout-btn">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="menu-text">Salir</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        
+        {% elif user.departamento|lower == 'ventas' %}
+        {# Módulo de Ventas: Este ya se veía correcto, pero asegúrate de que esté completo #}
+        <nav class="nav">
+            {# Aplica la misma lógica para el menú de Ventas #}
+            <a href="{% url 'home' %}" 
+            class="menu-item {% if request.path == '/' or request.path == '/home/' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" 
+            class="menu-item {% if 'asistencia' in request.path %}active{% endif %}">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" 
+            class="menu-item {% if 'vacaciones' in request.path %}active{% endif %}">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" 
+            class="menu-item {% if 'liquidacion' in request.path %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidaciones</span>
+            </a>
+            
+            <a href="{% url 'logout' %}" class="menu-item logout-btn">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="menu-text">Salir</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+       
+
+        
+        {% elif user.departamento|lower == 'ventas' %}
+        <nav class="nav">
+            {# Aplica la misma lógica para el menú de Ventas #}
+            <a href="{% url 'home' %}" 
+            class="menu-item {% if request.path == '/' or request.path == '/home/' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" 
+            class="menu-item {% if 'asistencia' in request.path %}active{% endif %}">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" 
+            class="menu-item {% if 'vacaciones' in request.path %}active{% endif %}">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" 
+            class="menu-item {% if 'liquidacion' in request.path %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidaciones</span>
+            </a>
+            
+            <a href="{% url 'logout' %}" class="menu-item logout-btn">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="menu-text">Salir</span>
+            </a>
+        </nav>
+        {% endif %}
+        
+    </aside>
+
+    <main class="main-content">
+
+        {% block content %}
+            {# Por defecto, el contenido de base.html queda vacío, o puedes copiar las tarjetas del index aquí. #}
+
+        {% endblock content %}
+    </main>
+
+
+    
+</body>
+</html>

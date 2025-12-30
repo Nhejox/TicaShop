@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>Vacaciones</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        {% if user.departamento|lower == 'rrhh' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item ">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" class="menu-item active">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+            <a href="{% url 'reportesRrhh' %}" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span class="menu-text">Reportes</span>
+            </a>
+            <a href="{% url 'administracionRrhh' %}" class="menu-item">
+                <i class="fas fa-tools"></i>
+                <span class="menu-text">Administracion</span>
+            </a>
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% elif user.departamento|lower == 'ventas' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item ">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+
+            <a href="{% url 'vacaciones' %}" class="menu-item active">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% else %}
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fas fa-sign-in-alt"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+            
+        </nav>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        <section class="panel">
+            <div class="header-row">
+                <div>
+                    <h1 class="panel-title">Módulo de Vacaciones</h1>
+                </div>
+                <div class="user-info">
+                    <span class="user-label">{{ user.first_name }} {{ user.last_name }}</span>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="form-section">
+                <h2 class="section-title">Solicitar Vacaciones</h2>
+                
+                <form method="POST" enctype="multipart/form-data" class="vacation-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Fecha de inicio</label>
+                            <input type="date" name="fecha_inicio" class="form-input" required> 
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fecha de fin</label>
+                            <input type="date" name="fecha_fin" class="form-input" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Días Totales Acumulados</label>
+                            <input type="number" name="saldo_total_acumulado" value="{{ saldo_total }}" class="form-input" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Días disponibles</label>
+                            <input type="number" name="dias_disponibles_calculado" value="{{ dias_disponibles }}" class="form-input" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Comentario</label>
+                        <textarea name="comentario" class="form-input" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Adjuntar Documentos (Opcional)</label>
+                        <div class="file-upload-row">
+                            <input type="file" name="documento_adjunto" id="file-upload" style="display: none;">
+                            <button type="button" class="btn-file" onclick="document.getElementById('file-upload').click();">Adjuntar</button>
+                            <span class="file-text" id="file-name">No se eligió ningún archivo</span>
+                        </div>
+                    </div>
+                    
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
+                    </div>
+                </form>
+            </div>
+
+            <hr class="divider">
+            <div class="history-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 class="section-title" style="margin: 0;">Descargar PDF historial de Vacaciones</h3>
+                
+                <a href="{% url 'descargar_reporte_vacaciones_pdf3' %}" class="btn-sui-worker">
+                    <i class="fas fa-file-pdf"></i> Descargar mi Informe
+                </a>
+            </div>
+            <hr class="divider">
+            <div class="history-section">
+                <div class="history-header">
+                    <h3 class="section-title">Historial de Solicitudes</h3>
+                    
+                    <div class="history-controls">
+                        <div class="control-group">
+                            <label>Mostrar:</label>
+                            <select class="select-input">
+                                <option>10</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Buscar:</label>
+                            <input type="text" class="search-input" placeholder="Buscar...">
+                        </div>
+                    </div>
+                </div>
+                {% if user.departamento|lower == 'rrhh' %}
+                <div class="task-row">
+                <div class="task-desc">{{ vac_pendientes }} Solicitudes de vacaciones por aprobar</div>
+                <form action="{% url 'administracion_vacaciones' %}" method="post" class="task-action">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Aprobar</button>
+                </form>
+                </div>
+                {% endif %}
+
+                <div class="table-wrapper">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha de Solicitud</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Días Solicitados</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for solicitud in solicitudes %}
+                            <tr>
+                                <td>{{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+                                <td>{{ solicitud.fecha_inicio|date:"d/m/Y" }}</td>
+                                <td>{{ solicitud.fecha_fin|date:"d/m/Y" }}</td>
+                                <td>{{ solicitud.dias_solicitados }}</td>
+                                <td>
+                                    {% if solicitud.estado == 'APROBADA' %}
+                                        <span class="status status-approved">Aprobada</span>
+                                    {% elif solicitud.estado == 'RECHAZADA' %}
+                                        <span class="status status-rejected">Rechazada</span>
+                                    {% else %}
+                                        <span class="status status-pending">Pendiente</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" style="text-align: center;">No hay solicitudes de vacaciones registradas.</td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <span class="pagination-info">Mostrando {{ solicitudes|length }} solicitudes</span>
+                    <div class="pagination-controls">
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <span class="pagination-page">1</span>
+                        <button class="pagination-btn">&gt;</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        // Script simple para mostrar el nombre del archivo adjunto seleccionado
+        document.getElementById('file-upload').onchange = function() {
+            var fileName = this.files.length > 0 ? this.files[0].name : 'No se eligió ningún archivo';
+            document.getElementById('file-name').textContent = fileName;
+        };
+    </script>
+</body>
+</html>
+
+
+

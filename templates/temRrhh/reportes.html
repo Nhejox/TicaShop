@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>Reportes</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        {% if user.departamento|lower == 'rrhh' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item ">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+            <a href="{% url 'reportesRrhh' %}" class="menu-item active">
+                <i class="fas fa-chart-line"></i>
+                <span class="menu-text">Reportes</span>
+            </a>
+            <a href="{% url 'administracionRrhh' %}" class="menu-item">
+                <i class="fas fa-tools"></i>
+                <span class="menu-text">Administracion</span>
+            </a>
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% elif user.departamento|lower == 'ventas' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-briefcase"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>s
+        {% else %}
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fas fa-sign-in-alt"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+            
+        </nav>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+
+   
+
+    <form method="post">
+      
+    {% csrf_token %}
+
+    <section class="reports-module">
+
+      <!-- CONTROLES -->
+      <div class="panel controls-panel">
+        <h1 class="dashboard-title">Módulo de Generación de Reportes</h1>
+        
+        <div class="controls-grid">
+
+          
+          <div class="history-item" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+            <div class="item-info" style="flex: 1;">
+                <div class="item-name" style="font-weight: bold; color: #333;">Reporte vacaciones</div>
+                <div class="item-date" style="font-size: 0.85em; color: #666;">{{ fecha }}</div>
+            </div>
+            <div class="item-actions">
+                <a href="{% url 'descargar_reporte_vacaciones_pdf3' %}" class="btn-download-small">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            </div>
+          </div>
+
+          <div class="history-item" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+            <div class="item-info" style="flex: 1;">
+                <div class="item-name" style="font-weight: bold; color: #333;">Reporte Asistencia</div>
+                <div class="item-date" style="font-size: 0.85em; color: #666;">{{ fecha }}</div>
+            </div>
+            
+            <div class="item-actions">
+                <a href="{% url 'descargar_reporte_asistencia_pdf2' %}" class="btn-download-small">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            </div>
+          </div>
+
+          <div class="history-item" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;">
+            <div class="item-info" style="flex: 1;">
+                <div class="item-name" style="font-weight: bold; color: #333;">Reporte Liquidaciones</div>
+                <div class="item-date" style="font-size: 0.85em; color: #666;">{{ fecha }}</div>
+            </div>
+            
+            <div class="item-actions">
+                <a href="{% url 'descargar_reporte_liquidaciones_pdf2' %}" class="btn-download-small">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      
+    </form>
+
+
+    <div class="panel tasks-panel">
+      <div class="tasks-list">
+        <div class="task-row">
+          <form action="{% url 'descargar_reporte_liquidaciones_pdf2_editable' %}" method="get" target="_blank" class="form-inline">
+      <label for="usuario">Usuario:</label>
+      <select id="usuario" name="usuario" class="select-input">
+        <option value="">Todos</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id }}" {% if request.GET.usuario|stringformat:"s" == u.id|stringformat:"s" %}selected{% endif %}>
+            {{ u.get_full_name|default:u.username }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label for="mes">Mes:</label>
+      <select id="mes" name="mes" class="select-input">
+        <option value="">Todos</option>
+        {% for i, nombre in meses %}
+          <option value="{{ i }}" {% if request.GET.mes == i|stringformat:"s" %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="ano">Año:</label>
+      <select id="ano" name="ano" class="select-input">
+        <option value="">Todos</option>
+        {% for y in anos %}
+          <option value="{{ y }}" {% if request.GET.ano == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-primary">Descargar Liquidaciones</button>
+          </form>
+        </div>
+            
+        <div class="task-row">
+          <form action="{% url 'descargar_reporte_asistencia_pdf2_editable' %}" method="get" target="_blank" class="form-inline">
+      <label for="usuario_att">Usuario:</label>
+      <select id="usuario_att" name="usuario" class="select-input">
+        <option value="">Todos</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id }}" {% if request.GET.usuario|stringformat:"s" == u.id|stringformat:"s" %}selected{% endif %}>
+            {{ u.get_full_name|default:u.username }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label for="mes_att">Mes:</label>
+      <select id="mes_att" name="mes" class="select-input">
+        <option value="">Todos</option>
+        {% for i, nombre in meses %}
+          <option value="{{ i }}" {% if request.GET.mes == i|stringformat:"s" %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="ano_att">Año:</label>
+      <select id="ano_att" name="ano" class="select-input">
+        <option value="">Todos</option>
+        {% for y in anos %}
+          <option value="{{ y }}" {% if request.GET.ano == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-primary">Descargar Asistencia</button>
+          </form>
+        </div>
+
+        <div class="task-row">
+          <form action="{% url 'descargar_reporte_vacaciones_pdf_editable' %}" method="get" target="_blank" class="form-inline">
+      <label for="usuario_vac">Usuario:</label>
+      <select id="usuario_vac" name="usuario" class="select-input">
+        <option value="">Todos</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id }}" {% if request.GET.usuario|stringformat:"s" == u.id|stringformat:"s" %}selected{% endif %}>
+            {{ u.get_full_name|default:u.username }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label for="mes_vac">Mes:</label>
+      <select id="mes_vac" name="mes" class="select-input">
+        <option value="">Todos</option>
+        {% for i, nombre in meses %}
+          <option value="{{ i }}" {% if request.GET.mes == i|stringformat:"s" %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="ano_vac">Año:</label>
+      <select id="ano_vac" name="ano" class="select-input">
+        <option value="">Todos</option>
+        {% for y in anos %}
+          <option value="{{ y }}" {% if request.GET.ano == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-primary">Descargar Vacaciones</button>
+          </form>
+        </div>
+    
+
+
+
+
+      </div>
+    </div>
+
+
+
+
+    <form method="post">
+    {% csrf_token %}
+
+      
+
+      <!-- GRID -->
+      <div class="reports-grid">
+
+        <!-- IZQUIERDA -->
+        <div class="col-left">
+
+          {% if tipo == 'asistencia' and reporte_asistencia %}
+          <div class="panel table-panel">
+            <h3>Reporte de Asistencia</h3>
+            {% if tipo == 'asistencia' and mes and ano %}
+          <div class="panel chart-panel">
+          <h3>Asistencias por día</h3>
+          <img
+            src="{% url 'grafico_asistencia' mes ano %}"
+          alt="Gráfico de asistencia"
+          style="width:100%; max-width:600px;">
+          </div>
+          {% endif %}
+
+            <table class="compact-table">
+              <tr>
+                <th>Trabajador</th>
+                <th>Fecha</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+              </tr>
+
+              {% for a in reporte_asistencia %}
+              <tr>
+                <td>{{ a.trabajador.username }}</td>
+                <td>{{ a.fecha }}</td>
+                <td>{{ a.hora_entrada|date:"H:i" }}</td>
+                <td>{{ a.hora_salida|date:"H:i" }}</td>
+              </tr>
+              {% endfor %}
+            </table>
+          </div>
+          {% endif %}
+
+          {% if tipo == 'liquidaciones' and reporte_liquidaciones %}
+          <div class="panel table-panel">
+            <h3>Liquidaciones del período</h3>
+
+            <table class="compact-table">
+              <tr>
+                <th>Trabajador</th>
+                <th>Haberes</th>
+                <th>Descuentos</th>
+                <th>Líquido</th>
+              </tr>
+
+              {% for l in reporte_liquidaciones %}
+              <tr>
+                <td>{{ l.trabajador.username }}</td>
+                <td>${{ l.total_haberes }}</td>
+                <td>${{ l.total_descuentos }}</td>
+                <td>${{ l.sueldo_liquido }}</td>
+              </tr>
+              {% endfor %}
+            </table>
+          </div>
+          {% endif %}
+
+        </div>
+
+        <!-- CENTRO -->
+        
+
+        <div class="col-right">
+          <!-- futuro: historial -->
+        </div>
+
+      </div>
+
+    </section>
+    </form>
+    {% if tipo == 'asistencia' and reporte_asistencia %}
+
+    {% endif %}
+
+
+    </main>
+</body>
+</html>

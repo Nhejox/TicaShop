@@ -1,0 +1,76 @@
+{% extends "base.html" %} 
+{% load static %}
+{% load humanize %} 
+
+{% block content %}
+    
+    <div class="header-row">
+        
+       
+    </div>
+
+    {# ------------------ CONTENIDO PRINCIPAL: FILTROS Y TABLA ------------------ #}
+    <div class="module-grid">
+        <section class="panel panel-left">
+            <h1 class="dashboard-title">Módulo de Liquidaciones</h1>
+        
+            
+            <div class="controls-row">
+                <label>Periodo:</label>
+                <select class="select-input">
+                    <option value="">Seleccionar</option>
+                    
+                    {% for liq in historial_liquidaciones %}
+                        <option value="{{ liq.id }}">
+                            {{ liq.periodo_mes }}/{{ liq.periodo_ano }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Periodo</th>
+                            <th>Bruto</th>
+                            <th>Líquido</th>
+                            <th>Estado</th>  
+                            <th>Acciones</th> 
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        {% for liq in historial_liquidaciones %}
+                        <tr>
+                            <td>{{ liq.periodo_mes }}/{{ liq.periodo_ano }}</td>
+                            <td>${{ liq.total_haberes|intcomma }}</td>
+                            <td>${{ liq.sueldo_liquido|intcomma }}</td>
+                            
+                            <td>
+                                <span class="status-{{ liq.estado|lower }}">
+                                    {{ liq.get_estado_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="buttons-row">
+                                    <a href="{% url 'generar_liquidacion_pdf' liq.id %}" class="btn btn-secondary btn-sm" target="_blank">
+                                        PDF
+                                    </a>
+                                    <a href="{% url 'ver_liquidacion_detalle' liq.id %}" class="btn btn-sm btn-info">Ver</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">No se han generado liquidaciones para este período.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+{% endblock content %}

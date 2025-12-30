@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>LOGIN</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        {% if user.is_authenticated %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item">
+                <i class="fa fa-house"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+
+            <a href="{% url 'asistencia' %}" class="menu-item active">
+                <i class="fa-regular fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fa-regular fa-briefcase"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        {% else %}
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+        </nav>
+        {% endif %}
+    </aside>
+
+    <div class="main-content">
+        <h1 class="dashboard-title">TicaShop</h1>
+        <div class="cards-container">
+            <div class="card-login">
+                <form method="POST" action="{% url 'verify_mfa' %}">
+                    {% csrf_token %}
+                    <h2>Verificación de Código OTP</h2>
+                    <p class="text-muted">Abre tu aplicación de autenticación e ingresa el código de 6 dígitos.</p>
+                    
+                    <div class="form-group">
+                        <label for="otp_code">Código OTP:</label>
+                        <input type="text" id="otp_code" name="otp_code" class="form-control" maxlength="6" placeholder="123456" required>
+                    </div>
+                    <input type="hidden" name="user_id" value="{{ user_id }}">
+                    <button class="btn btn-primary" type="submit">Verificar</button>
+                </form>
+                <div class="info-block">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

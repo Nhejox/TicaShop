@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <title>Vacaciones</title>
+</head>
+<body>
+    <aside class="sidebar" aria-label="navegación lateral">
+        <div class="brand">
+            <span class="brand-title">RRHH<br>TiCaShop</span>
+        </div>
+
+        {% if user.departamento|lower == 'rrhh' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+            <a href="{% url 'administracionRrhh' %}" class="menu-item">
+                <i class="fas fa-tools"></i>
+                <span class="menu-text">Administracion</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+            <a href="{% url 'reportesRrhh' %}" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span class="menu-text">Reportes</span>
+            </a>
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% elif user.departamento|lower == 'ventas' %}
+        <nav class="nav">
+            <a href="{% url 'home' %}" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Inicio</span>
+            </a>
+
+            <a href="{% url 'asistencia' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Asistencia</span>
+            </a>
+
+            <a href="{% url 'vacaciones' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Vacaciones</span>
+            </a>
+            <a href="{% url 'liquidacion' %}" class="menu-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <span class="menu-text">Liquidacion</span>
+            </a>
+
+            <a href="{% url 'logout' %}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Cerrar Sesión</span>
+            </a>
+        </nav>
+        <nav class="nav-final">
+            <a href="{% url 'sugerencias' %}" class="menu-item">
+                <i class="fas fa-clock"></i>
+                <span class="menu-text">Sugerencias</span>
+            </a>
+        </nav>
+        {% else %}
+        <nav class="nav">
+            <a href="{% url 'login' %}" class="menu-item">
+                <i class="fas fa-sign-in-alt"></i>
+                <span class="menu-text">Iniciar Sesión</span>
+            </a>
+        </nav>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        <!-- Dentro de div.main-content o en un template separado -->
+        <div class="header-row">
+        <h1 class="dashboard-title">Formulario de Sugerencias</h1>
+        </div>
+
+        <section class="form-container">
+        <div class="panel suggestions-panel">
+            <h2 class="panel-title">Enviar una sugerencia</h2>
+            
+            <form method="POST" action="{% url 'sugerencias' %}" class="suggestion-form">
+            {% csrf_token %}
+
+            <!-- Campo: Nombre -->
+            <div class="form-group">
+                <label class="form-label">Nombre</label>
+                <input 
+                type="text" 
+                name="nombre" 
+                class="form-input" 
+                placeholder="Tu nombre completo"
+                required
+                >
+            </div>
+
+            <!-- Campo: Correo -->
+            <div class="form-group">
+                <label class="form-label">Correo</label>
+                <input 
+                type="email" 
+                name="correo" 
+                class="form-input" 
+                placeholder="tu.correo@example.com"
+                required
+                >
+            </div>
+
+            <!-- Campo: Sugerencia (textarea) -->
+            <div class="form-group">
+                <label class="form-label">Sugerencia</label>
+                <textarea 
+                name="sugerencia" 
+                class="form-textarea" 
+                placeholder="Comparte tu sugerencia aquí..."
+                rows="6"
+                required
+                ></textarea>
+            </div>
+
+            <!-- Botones -->
+            <div class="form-actions">
+                <button type="reset" class="btn">Limpiar</button>
+                <button type="submit" class="btn btn-primary">Enviar sugerencia</button>
+            </div>
+
+            <!-- Mensaje de éxito/error (opcional) -->
+            {% if messages %}
+                <div class="alert-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+            </form>
+        </div>
+        </section>
+    </main>
+</body>
+</html>

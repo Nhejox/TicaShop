@@ -1,0 +1,103 @@
+{% extends "base.html" %} 
+{% load static %}
+{% load humanize %} 
+
+
+{% block content %}
+
+
+{% if messages %}
+<div class="row">
+    <div class="col-12">
+        {% for message in messages %}
+            {# Adaptamos las etiquetas de Django a clases de Bootstrap (ej: success, warning, error -> danger) #}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# Aquí comienza el formulario <div class="card mb-4"> #}
+
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h1>Generar Nueva Liquidación</h1>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'generacion_liquidacion_rrhh' %}">
+            
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="trabajador_id" class="form-label">Trabajador</label>
+                    <select name="trabajador_id" id="trabajador_id" class="select-input" required>
+                        <option value="">Seleccione Trabajador</option>
+                        {% for trabajador in trabajadores %}
+                            <option value="{{ trabajador.id }}">{{ trabajador.username }} ({{ trabajador.rut }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="mes" class="form-label">Mes</label>
+                    <select name="mes" id="mes" class="select-input" required>
+                        {% for m in meses %}
+                            <option value="{{ m }}" {% if m == today.month %}selected{% endif %}>{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="ano" class="form-label">Año</label>
+                    <select name="ano" id="ano" class="select-input"required>
+                        {% for a in anos %}
+                            <option value="{{ a }}" {% if a == today.year %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Generar Liquidación</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    
+    <div class="table-wrapper">
+        <h2>Liquidaciones Recientes</h2>
+        
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Trabajador</th>
+                    <th>Período</th>
+                    <th>Fecha Emisión</th>
+                    <th>Líquido</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for liq in liquidaciones_recientes %}
+                <tr>
+                    <td>{{ liq.trabajador.username }}</td>
+                    <td>{{ liq.periodo_mes }}/{{ liq.periodo_ano }}</td>
+                    <td>{{ liq.fecha_emision|date:"d-m-Y" }}</td>
+                    <td>${{ liq.sueldo_liquido|intcomma }}</td>
+                    <td>
+                        <a href="{% url 'ver_liquidacion_detalle' liq.id %}" class="btn btn-sm btn-info">Ver</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No hay liquidaciones registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock content %}
